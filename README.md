@@ -3,7 +3,7 @@
 [![MIT](https://img.shields.io/github/license/rameel/pagelock)](https://github.com/rameel/pagelock/blob/main/LICENSE)
 
 `@ramstack/pagelock` is a simple utility for managing page scroll locking.
-The library is around 750 bytes in size and has no external dependencies.
+The library is around 1 KB in size and has no external dependencies.
 
 ## Installation
 
@@ -98,6 +98,34 @@ function pagelock(): () => void;
  */
 function pageunlock(force?: boolean): void;
 ```
+
+## Scrollbar compensation
+
+While the page is locked, `<body>` has `overflow: hidden`, or the root element (`<html>`) does if its own `overflow`
+isn't `visible`. If the page had a classic scrollbar, its width is added to the padding of the root element on the side
+where the scrollbar was, so the content doesn't shift, and the root element gets the custom property
+`--pagelock-scrollbar-left` or `--pagelock-scrollbar-right` with this width. The side doesn't follow the direction
+of the page: Firefox with a right-to-left interface puts the scrollbar on the left on every page, and Chromium does so
+in a frame with a right-to-left page. With `scrollbar-gutter: stable` on the root element, the space of the scrollbar
+stays, and nothing is added. When the last lock is released, the inline styles that the lock changed are restored.
+
+The padding keeps the document flow and `position: sticky` elements in place, but `position: fixed` and top-layer
+elements, such as a popover or a modal `<dialog>`, are sized against the viewport. To keep them aligned with the page,
+read the custom properties with a `0px` fallback: neither is set when the page isn't locked or nothing is added.
+
+```css
+.full-width-panel {
+  padding-left: var(--pagelock-scrollbar-left, 0px);
+  padding-right: var(--pagelock-scrollbar-right, 0px);
+}
+
+.floating-button {
+  right: calc(16px + var(--pagelock-scrollbar-right, 0px));
+}
+```
+
+Lock the page before a style of the overlay hides the scrollbar, such as `:root:has(dialog:modal) { overflow: hidden }`:
+once the scrollbar is hidden, its width is measured as `0`.
 
 ## License
 This package is released under the **MIT License**.
