@@ -92,7 +92,9 @@ function lock(): () => void {
         // and the center of the root element moves toward that side or stays in place. The left edge isn't enough:
         // a centered root element moves by only half the width. If the center stays, the side can't be told,
         // and the right side is the common one.
-        const side: Side = center > position(root) ? "left" : "right";
+        // Toward a left scrollbar, the doubled center moves by at least the width: half of it as the threshold ignores
+        // the rounding of the scroll position, which is clamped when the viewport grows.
+        const side: Side = center - position(root) > width / 2 ? "left" : "right";
         const style = root.style;
 
         saved.push(...save(style, `padding-${side}`, `--pagelock-scrollbar-${side}`));
