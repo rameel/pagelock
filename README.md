@@ -17,6 +17,8 @@ The library is around 1 KB in size and has no external dependencies.
 - `position: fixed` elements can follow the compensation through custom properties.
 - When the last lock is released, the inline styles that the lock changed are restored.
 - Copies of version 2.0 or later loaded on the same page, such as one bundled in another package, share one queue of locks.
+- The module can be imported during server-side rendering, such as in Nuxt or Next.js.
+  The functions need a document, so call them in the browser.
 
 See [Scrollbar compensation](#scrollbar-compensation) for details.
 
