@@ -14,7 +14,7 @@ npm install --save @ramstack/pagelock
 
 ### Using CDN
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@ramstack/pagelock@1/dist/pagelock.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ramstack/pagelock@2/dist/pagelock.min.js"></script>
 ```
 
 ## Usage examples
