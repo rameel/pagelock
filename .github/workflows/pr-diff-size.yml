@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   analyze:
-    if: github.repository == 'rameel/pagelock'
+    if: github.repository == 'rameel/ramstack.pagelock.js'
     name: Analyze package size changes
 
     runs-on: ubuntu-latest

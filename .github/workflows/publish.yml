@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'rameel/pagelock'
+    if: github.repository == 'rameel/ramstack.pagelock.js'
     name: 'Publish Package'
     runs-on: ubuntu-latest
 

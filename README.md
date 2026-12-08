@@ -1,6 +1,6 @@
 # @ramstack/pagelock
 [![NPM](https://img.shields.io/npm/v/@ramstack/pagelock)](https://www.npmjs.com/package/@ramstack/pagelock)
-[![MIT](https://img.shields.io/github/license/rameel/pagelock)](https://github.com/rameel/pagelock/blob/main/LICENSE)
+[![MIT](https://img.shields.io/github/license/rameel/ramstack.pagelock.js)](https://github.com/rameel/ramstack.pagelock.js/blob/main/LICENSE)
 
 `@ramstack/pagelock` is a simple utility for managing page scroll locking.
 The library is around 1 KB in size and has no external dependencies.
