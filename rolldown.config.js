@@ -6,8 +6,11 @@ const iife = {
     name: "window",
     format: "iife",
     extend: true,
-    // Rolldown omits "use strict" by default, and the source is an ES module.
-    strict: true,
+    // The source is an ES module, so the code needs "use strict". It goes inside the wrapper:
+    // "strict: true" puts it at the top of the file, where it turns the assignment to window.window,
+    // which "extend" emits and which has only a getter, into a TypeError.
+    strict: false,
+    intro: "\"use strict\";",
     // With "extend", the exports object is the window itself:
     // Symbol.toStringTag would turn it into "[object Module]".
     generatedCode: {

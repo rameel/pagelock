@@ -5,11 +5,26 @@
 `@ramstack/pagelock` is a simple utility for managing page scroll locking.
 The library is around 1 KB in size and has no external dependencies.
 
+## Features
+
+- Locks can overlap. Each call to `pagelock` adds a lock to a queue, and the page stays locked until every lock is released.
+  The function returned by `pagelock` releases only its own lock, and calling it again does nothing.
+- `pageunlock()` releases the most recent lock, and `pageunlock(true)` releases all locks at once.
+- The width of the scrollbar is added to the padding of the page, so the content doesn't shift.
+  The width follows the zoom and `scrollbar-width`, and the padding goes to the side where the scrollbar is:
+  some browsers put it on the left, such as Firefox with a right-to-left interface.
+- With `scrollbar-gutter: stable`, the space of the scrollbar stays, and no padding is added.
+- `position: fixed` elements can follow the compensation through custom properties.
+- When the last lock is released, the inline styles that the lock changed are restored.
+- Copies of version 2.0 or later loaded on the same page, such as one bundled in another package, share one queue of locks.
+
+See [Scrollbar compensation](#scrollbar-compensation) for details.
+
 ## Installation
 
 ### Using NPM
 ```sh
-npm install --save @ramstack/pagelock
+npm install @ramstack/pagelock
 ```
 
 ### Using CDN
@@ -17,65 +32,69 @@ npm install --save @ramstack/pagelock
 <script src="https://cdn.jsdelivr.net/npm/@ramstack/pagelock@2/dist/pagelock.min.js"></script>
 ```
 
+The script defines the global functions `pagelock` and `pageunlock`.
+
 ## Usage examples
 
-#### Vanilla JS
+### Vanilla JS
 
-```vue
-<button onclick="show()">Show Modal</button>
+```html
+<button id="open">Show dialog</button>
 
-<script>
-    let release;
+<dialog id="dialog">
+    <form method="dialog">
+        <button>Close</button>
+    </form>
+</dialog>
 
-    async function show() {
-        // Lock the page scroll before showing the modal dialog
-        release = pagelock();
+<script type="module">
+    import { pagelock } from "https://cdn.jsdelivr.net/npm/@ramstack/pagelock@2/dist/pagelock.esm.min.js";
 
-        await showModal();
+    const dialog = document.getElementById("dialog");
 
-        // Unlock the page scroll
-        release();
-    }
+    document.getElementById("open").addEventListener("click", () => {
+        // Lock the page scroll before the dialog opens
+        const release = pagelock();
+
+        // Unlock the page scroll when the dialog closes
+        dialog.addEventListener("close", release, { once: true });
+        dialog.showModal();
+    });
 </script>
 ```
 
-#### Vue
+### Vue
 
 ```vue
 <script setup>
-
 import { ref, watch } from "vue";
 import { pagelock } from "@ramstack/pagelock";
 
-let show = ref(false);
-let release;
+const isOpen = ref(false);
 
-watch(show, value => {
-  if (value) {
-    // Lock page scroll
-    release = pagelock();
-  }
-  else {
-    // Unlock page scroll
-    release?.();
+// Lock the page scroll while the modal is open:
+// the lock is released when the modal closes or the component is unmounted
+watch(isOpen, (open, _, onCleanup) => {
+  if (open) {
+    onCleanup(pagelock());
   }
 });
-
 </script>
 
 <template>
-  <label>
-    <input v-model="show" type="checkbox" />
-    Lock page
-  </label>
-  <div style="height: 1000px; width: 100%">
+  <button @click="isOpen = true">Show modal</button>
+
+  <div v-if="isOpen" class="modal">
+    <button @click="isOpen = false">Close</button>
   </div>
 </template>
 ```
 
+For Vue, [@ramstack/vue-pagelock](https://github.com/rameel/ramstack.vue-pagelock.js) also provides the `v-pagelock` directive.
+
 ## Functions
 
-```js
+```ts
 /**
  * Locks the page scroll. Subsequent calls to the function add to the queue of lock holders.
  * The page scroll remains locked until the queue is empty. To forcibly release the page scroll,
@@ -88,7 +107,7 @@ watch(show, value => {
 function pagelock(): () => void;
 ```
 
-```js
+```ts
 /**
  * Unlocks the page scroll. Unlike the release function returned by {@link pagelock},
  * this function removes locks from the end of the queue (one by one).
