@@ -19,7 +19,11 @@ interface ExtendedDocument extends Document {
     [key: symbol]: State | undefined;
 }
 
-const storage = (document as ExtendedDocument)[Symbol.for("@ramstack/pagelock")] ??= { locks: [], sequence: 0 };
+// The state is looked up on each call rather than when the module loads,
+// so the module can be imported where there is no document, such as during server-side rendering.
+function state(): State {
+    return (document as ExtendedDocument)[Symbol.for("@ramstack/pagelock")] ??= { locks: [], sequence: 0 };
+}
 
 /**
  * Locks the page scroll. Subsequent calls to the function add to the queue of lock holders.
@@ -31,6 +35,7 @@ const storage = (document as ExtendedDocument)[Symbol.for("@ramstack/pagelock")]
  * without affecting the others in the queue.
  */
 export function pagelock(): () => void {
+    const storage = state();
     storage.restore ??= lock();
 
     const seq = ++storage.sequence;
@@ -38,7 +43,7 @@ export function pagelock(): () => void {
 
     return () => {
         storage.locks = storage.locks.filter(v => v !== seq);
-        release();
+        release(storage);
     };
 }
 
@@ -50,8 +55,9 @@ export function pagelock(): () => void {
  * Otherwise, only the most recent lock is released. Defaults to `false`.
  */
 export function pageunlock(force?: boolean): void {
+    const storage = state();
     force ? storage.locks = [] : storage.locks.pop();
-    release();
+    release(storage);
 }
 
 function lock(): () => void {
@@ -114,7 +120,7 @@ function lock(): () => void {
     };
 }
 
-function release(): void {
+function release(storage: State): void {
     const restore = storage.restore;
 
     if (restore && !storage.locks.length) {
